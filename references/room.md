@@ -4,6 +4,13 @@ Substitute the absolute directory containing SKILL.md for `<skill>`. The user ca
 
 Build a UTF-8 JSON object in the user's language. Send it via stdin (literal here-document or host process API) to `node "<skill>/scripts/meeting.mjs" --open`. Use a literal PowerShell here-string and `$OutputEncoding = [Text.UTF8Encoding]::new($false)` on Windows. Do not interpolate conversation text into shell code. If a pipe is unsuitable, use a private temporary JSON file outside the project with `--input "<path>"`. Omit `--open` in a remote session, for a file-only request or when the host opens artifacts itself. Read the JSON result for the absolute HTML path. Never pass `--demo` for a real meeting.
 
+## Views
+
+- **Browser** is the default. Open the generated HTML once. In a supported browser, the user clicks **悬浮讲解** to enter picture-in-picture. This needs a user gesture. Keep the original tab open. If the browser declines, the board stays inside the page.
+- **Desktop** is for a request to float directly above other apps. Use `--desktop` in place of `--open`. It opens a transparent, movable window using the optional local Electron runtime. If it is absent, the command prints a warning and opens the browser instead. Do not report desktop mode in this case. Only for explicit setup, run `node "<skill>/scripts/desktop/setup.mjs"` with Node.js 22.12+ and npm. This downloads Electron into the user's cache.
+- **Controls**. Drag the desktop presenter or board title, and use the minus and plus buttons to resize. **收起画板** keeps only the presenter and playback controls. **展开画板** restores the board. **会议室** returns to the full scene. Switching views preserves playback, current step and speed. The overlay does not inspect the underlying screen or know where IDE code is displayed.
+- For a prior meeting that needs a new player, use `node "<skill>/scripts/meeting.mjs" --from "<previous.html>" --desktop` or `--open`. It reads slide data only, regenerates audio when possible and starts a new file at the beginning. Never send an arbitrary user HTML file directly to Electron.
+
 ## Slide contract
 
 Write the main answer before designing the slides. Use a few short pages, one claim per title. Give the user exactly as much detail as requested. Connect the original constraint to a decision, its actual result and what might change that conclusion. Avoid invented commitments, numbers or citations.

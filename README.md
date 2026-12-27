@@ -8,6 +8,19 @@
 
 这是从 [Lalo Office](https://github.com/WilliamLu-AI/lalo-office) 拆出的独立 [Agent Skill](https://agentskills.io/specification)。默认主讲人是 Office 里的 DeepSeek 形象“大肥鱼”。**备稿和回答问题的是你正在使用的编程 Agent**，无需安装 Lalo、启动服务器、切换模型或另配 DeepSeek 密钥。
 
+## 边写代码，边听讲解
+
+![大肥鱼站在悬浮画板旁，字幕与播放控制位于下方](floating.png)
+
+| 视图 | 适合什么时候用 | 怎么切换 |
+| --- | --- | --- |
+| 会议室 | 集中听完整汇报 | 打开生成的 HTML，点 **开始讲解** |
+| 浏览器画中画 | 切到编辑器时继续听 | 在支持文档画中画的浏览器里点 **悬浮讲解**，保留原标签页 |
+| 桌面悬浮 | 让人物和画板直接浮在其他应用上方 | 安装下方可选运行时，再说“用 lalo-office-meeting 在桌面悬浮讲解刚才的讨论” |
+| 陪伴 | 暂时让出画板占用的空间 | 在悬浮视图点 **收起画板**，需要时点 **展开画板** |
+
+讲解中切换视图，当前页、讲解位置、播放状态和语速都会保留。点击 **会议室** 可回到完整场景。浏览器允许时可拖动或缩放画中画窗口，关闭小窗会回到原页面。浏览器不允许画中画时，画板留在页面内。
+
 ## 安装一次，各项目可用
 
 有 Git 和 Node.js 18.3 及以上版本时，在任意可写目录运行以下命令。无需安装 npm 依赖。
@@ -31,6 +44,25 @@ node scripts/install.mjs
 | [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md) | `~/.agents/skills/` | `/skill:lalo-office-meeting 和原计划比差了哪些？` |
 
 如果自定义了工具目录，或使用旧版工具，把整个仓库下载到该工具实际扫描的技能目录下，文件夹改名为 `lalo-office-meeting`，确保入口是 `lalo-office-meeting/SKILL.md`。只需要聊天讲解时，也可以这样手动安装，不需要 Node.js。
+
+## 可选安装桌面悬浮
+
+浏览器版可跳过这一步。桌面模式需要在本机使用 Node.js 22.12 及以上版本和 npm 完成一次下载。请在下载的仓库目录中运行。
+
+```sh
+node scripts/desktop/setup.mjs
+node scripts/meeting.mjs --demo --desktop
+```
+
+运行时保存在 `~/.cache/lalo-office-meeting/`，同一用户的各个 Skill 安装目录共用一份。启动后，拖动人物或画板标题即可移动窗口，点 **− / ＋** 调整大小，点 **×** 退出。画板和人物保持置顶，透明空白处允许鼠标操作下面的应用。悬浮窗不读取屏幕，不会自动标注 IDE 里的代码。若运行时未安装，`--desktop` 会打开浏览器版并提示原因。
+
+Windows 已验证桌面悬浮和透明区穿透，Chrome 已验证本地 HTML 画中画。macOS、Linux 和其他浏览器尚未实机验证，置顶、穿透和窗口位置可能受系统窗口管理器限制。
+
+旧版 HTML 可以重新生成。将下面的文件名换成原会议文件的路径。该命令只提取投屏数据，在新文件中从头开始，不执行旧页面脚本。
+
+```sh
+node scripts/meeting.mjs --from "previous-meeting.html" --desktop
+```
 
 ## 怎么听
 
@@ -56,6 +88,6 @@ Windows 有对应语言的系统语音时，生成器会把朗读音频嵌入 HT
 
 ## 更新与移除
 
-更新前，先把个人目录里已有的 `lalo-office-meeting` 文件夹移出技能目录作为备份，再在下载目录运行 `git pull --ff-only` 和 `node scripts/install.mjs`。卸载时只移除上表中自己安装的 `lalo-office-meeting` 子目录即可。
+更新前，先把个人目录里已有的 `lalo-office-meeting` 文件夹移出技能目录作为备份，再在下载目录运行 `git pull --ff-only` 和 `node scripts/install.mjs`。卸载时只移除上表中自己安装的 `lalo-office-meeting` 子目录即可。如果还要移除桌面运行时，先关闭悬浮窗，再删除 `~/.cache/lalo-office-meeting/`。
 
 [入口说明](SKILL.md) · [投屏格式](references/room.md) · [示例数据](assets/example.json) · [Apache-2.0](LICENSE) · [版权说明](NOTICE)

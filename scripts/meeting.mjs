@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 const resource = path => new URL('../' + path, import.meta.url);
 const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
 const flag = { type: 'boolean' }, filename = { type: 'string' };
-const options = { demo: flag, open: flag, 'browser-only': flag, help: flag,
+const options = { demo: flag, open: flag, desktop: flag, from: filename, 'browser-only': flag, help: flag,
   input: filename, output: filename, read: filename };
 
 function check(condition, message) {
@@ -104,7 +104,9 @@ function narration(deck) {
 function render(deck, clips) {
   const image = readFileSync(resource('assets/lan-meeting.png')).toString('base64');
   const parts = {
-    STYLE: read(resource('assets/room.css')),
+    STYLE: read(resource('assets/room.css')) + '\n' + read(resource('assets/floating.css')),
+    PRESENTER: readFileSync(resource('assets/lan-presenter.png')).toString('base64'),
+    VIEWS: read(resource('assets/views.js')),
     IMAGE: image,
     DECK: JSON.stringify(deck).replaceAll('<', '\\u003c'),
     AUDIO: JSON.stringify(clips),
@@ -126,23 +128,28 @@ async function reveal(path) {
 async function main() {
   const { values: args } = parseArgs({ options });
   if (args.help) {
-    console.log('node meeting.mjs [--input file.json | --demo] [--output new.html] [--open] [--browser-only]\nWithout --input or --demo, reads JSON from stdin.\nnode meeting.mjs --read meeting.html');
+    console.log('node meeting.mjs [--input file.json | --demo | --from previous.html] [--output new.html] [--open | --desktop] [--browser-only]\nWithout --input or --demo, reads JSON from stdin.\nnode meeting.mjs --read meeting.html');
     return;
   }
-  check([args.demo, args.input, args.read].filter(Boolean).length <= 1, 'Choose one input');
+  check([args.demo, args.input, args.read, args.from].filter(Boolean).length <= 1, 'Choose one input');
   if (args.read) {
     console.log(JSON.stringify(unpack(args.read), null, 2));
     return;
   }
-  check(args.input || args.demo || !process.stdin.isTTY, 'Pass --input or pipe JSON on stdin');
-  const raw = args.demo ? read(resource('assets/example.json')) :
+  check(args.input || args.demo || args.from || !process.stdin.isTTY, 'Pass --input or pipe JSON on stdin');
+  const raw = args.from ? null : args.demo ? read(resource('assets/example.json')) :
     args.input ? loadFile(args.input, 1024 * 1024) : read(0);
-  const deck = normalize(parse(raw));
+  const deck = args.from ? unpack(args.from) : normalize(parse(raw));
   const path = args.output ? resolve(args.output) : join(mkdtempSync(join(tmpdir(), 'lalo-meeting-')), 'meeting.html');
   check(/\.html$/i.test(path), 'Output must end with .html');
   const clips = args['browser-only'] ? [] : narration(deck);
   writeFileSync(path, render(deck, clips), { mode: 0o600, flag: 'wx' });
   console.log(JSON.stringify({ path, pages: deck.slides.length, embeddedClips: clips.length }));
-  if (args.open) await reveal(path);
+  if (args.desktop) {
+    const { launchDesktop } = await import('./desktop/runtime.mjs');
+    if (await launchDesktop(path)) return;
+    console.error('Desktop runtime unavailable. Opening the standalone meeting. Optional setup: node scripts/desktop/setup.mjs');
+  }
+  if (args.open || args.desktop) await reveal(path);
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

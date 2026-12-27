@@ -13,6 +13,9 @@ const roots = {
 const source = fileURLToPath(new URL('../',import.meta.url));
 const files = [
   'LICENSE','NOTICE','agents/openai.yaml','assets/example.json','assets/lan-meeting.png',
+  'assets/lan-presenter.png','assets/floating.css','assets/views.js',
+  'scripts/desktop/package.json','scripts/desktop/package-lock.json','scripts/desktop/setup.mjs',
+  'scripts/desktop/runtime.mjs','scripts/desktop/main.cjs','scripts/desktop/preload.cjs',
   'assets/player.js','assets/room.css','assets/room.template','references/context.md',
   'references/room.md','scripts/context.mjs','scripts/meeting.mjs','scripts/voice.ps1','SKILL.md'
 ];

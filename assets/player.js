@@ -1,7 +1,8 @@
 ﻿// Adapted from Lalo Office. One projected page can have several spoken steps.
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const stage = document.querySelector('main');
+  const $ = id => stage.ownerDocument.getElementById(id);
   const el = (tag, text = '', cls = '') => {
     const item = document.createElement(tag);
     item.textContent = text;
@@ -100,8 +101,11 @@
     controls();
   }
   function controls(message = '') {
+    $('petPlay').textContent = playing ? 'Ⅱ' : '▶';
+    $('petPlay').title = playing ? '暂停' : '播放';
     $('play').textContent = playing ? '暂停' : phase === 'end' ? '再听一遍' : phase === 'start' ? '开始讲解' : '继续讲解';
     const { page, index } = steps[at];
+    $('state').toggleAttribute('data-alert',Boolean(message));
     $('state').textContent = message || (phase === 'end' ? '讲解结束' :
       '第 ' + (index+1) + ' / ' + pages[page].notes.length + ' 步 · ' +
       (playing ? '正在讲解' : phase === 'start' ? '点击投屏上的要点可以跳到对应讲解' : '已暂停'));
@@ -109,6 +113,7 @@
 
   // The mouth follows the actual volume envelope of embedded speech.
   const pen = $('mouth').getContext('2d'), samples = new Uint8Array(256);
+  let frameOwner = window;
   function animate() {
     pen.clearRect(0,0,160,112);
     if (!playing || !meter) return;
@@ -127,7 +132,8 @@
     }
     const line = $('line');
     if (sound.duration) line.scrollTop = (line.scrollHeight-line.clientHeight) * sound.currentTime/sound.duration;
-    frame = requestAnimationFrame(animate);
+    frameOwner = stage.ownerDocument.defaultView;
+    frame = frameOwner.requestAnimationFrame(animate);
   }
   function stop() {
     ticket++;
@@ -138,7 +144,7 @@
       currentSpeech = null;
       synth.cancel();
     }
-    cancelAnimationFrame(frame);
+    frameOwner.cancelAnimationFrame(frame);
     pen.clearRect(0,0,160,112);
     if (phase === 'playing') phase = 'paused';
     controls();
@@ -272,15 +278,21 @@
     $('caption').hidden = !$('caption').hidden;
     $('subs').setAttribute('aria-pressed',!$('caption').hidden);
   };
-  window.addEventListener('keydown', e => {
+  function keydown(e) {
     if ($('panel').open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') $('next').click();
     else if (e.key === 'ArrowLeft') $('prev').click();
     else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') $('play').click();
     else return;
     e.preventDefault();
-  });
+  }
+  window.addEventListener('keydown',keydown);
   window.addEventListener('pagehide',stop);
+  $('petPlay').onclick = () => $('play').click();
+  setupViews(stage, keydown, () => {
+    frameOwner.cancelAnimationFrame(frame);
+    if (playing && meter) animate();
+  });
   synth?.getVoices();
   draw();
 })();

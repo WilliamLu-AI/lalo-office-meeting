@@ -7,21 +7,33 @@
 <title>Lalo Office Meeting</title>
 <style>@@STYLE@@</style>
 </head>
-<body>
+<body data-view="room">
 <main>
   <div id="scene">
     <img class="room" alt="大肥鱼在 Lalo Office 会议室讲解" src="data:image/png;base64,@@IMAGE@@">
     <canvas id="mouth" width="160" height="112" aria-hidden="true"></canvas>
-    <header>
-      <span class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path fill="currentColor" d="M33 12Q37 11 39 6Q34 5 31 8Q30 4 25 3Q24 8 28 12Q24 13 21 10Q15 5 8 8Q1 11 1 17Q2 24 14 25Q27 26 33 12Z"/><circle cx="9" cy="15" r="1.65" fill="#18335c"/><path d="M11 5Q8 1 5 2M13 5Q13 1 16 1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>大肥鱼</span>
-      <span id="topic"></span>
-      <button id="zoom">走近看</button>
-    </header>
-    <section id="screen" aria-label="会议投屏">
-      <div id="meta"><span id="type"></span><div id="tabs"></div><span id="counter"></span></div>
-      <h1 id="heading"></h1>
-      <div id="visual"></div>
-    </section>
+    <div id="actor"><img id="portrait" draggable="false" alt="大肥鱼" src="data:image/png;base64,@@PRESENTER@@"></div>
+    <div id="board">
+      <header>
+        <span class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path fill="currentColor" d="M33 12Q37 11 39 6Q34 5 31 8Q30 4 25 3Q24 8 28 12Q24 13 21 10Q15 5 8 8Q1 11 1 17Q2 24 14 25Q27 26 33 12Z"/><circle cx="9" cy="15" r="1.65" fill="#18335c"/><path d="M11 5Q8 1 5 2M13 5Q13 1 16 1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>大肥鱼</span>
+        <span id="topic"></span>
+        <button id="zoom">走近看</button>
+        <span class="sizes"><button id="smaller" aria-label="缩小画板">−</button><button id="larger" aria-label="放大画板">＋</button></span>
+        <button id="compact" title="只保留大肥鱼">收起画板</button>
+        <button id="float">悬浮讲解</button>
+        <button class="quit" aria-label="关闭会议">×</button>
+      </header>
+      <section id="screen" aria-label="会议投屏">
+        <div id="meta"><span id="type"></span><div id="tabs"></div><span id="counter"></span></div>
+        <h1 id="heading"></h1>
+        <div id="visual"></div>
+      </section>
+    </div>
+    <div id="petBar">
+      <button id="petPlay" aria-label="播放或暂停">▶</button>
+      <button id="expand">展开画板</button>
+      <button class="quit" aria-label="关闭会议">×</button>
+    </div>
     <div id="caption"><span id="speaker">DeepSeek</span><span id="line" aria-live="polite"></span></div>
     <div id="tools">
       <nav aria-label="讲解控制">
@@ -39,12 +51,17 @@
     </div>
   </div>
 </main>
+<aside id="return" hidden>
+  <strong>大肥鱼正在悬浮窗里讲解</strong>
+  <button id="bringBack">回到会议室</button>
+</aside>
 <dialog id="panel" aria-labelledby="panelTitle">
   <div class="panelHead"><h2 id="panelTitle"></h2><button id="close" aria-label="关闭">×</button></div>
   <div id="content"></div>
 </dialog>
 <script type="application/json" id="deck">@@DECK@@</script>
 <script type="application/json" id="audio">@@AUDIO@@</script>
+<script>@@VIEWS@@</script>
 <script>@@PLAYER@@</script>
 </body>
 </html>
