@@ -15,6 +15,7 @@ const files = [
   'LICENSE','NOTICE','agents/openai.yaml','assets/example.json','assets/lan-meeting.png',
   'assets/lan-presenter.png','assets/floating.css','assets/views.js',
   'assets/lan-snack.png','assets/snack.js',
+  'assets/live.js','assets/live.css','assets/live.template','assets/capture.js','scripts/desktop/realtime.cjs',
   'scripts/desktop/package.json','scripts/desktop/package-lock.json','scripts/desktop/setup.mjs',
   'scripts/desktop/runtime.mjs','scripts/desktop/main.cjs','scripts/desktop/preload.cjs',
   'assets/player.js','assets/room.css','assets/room.template','references/context.md',

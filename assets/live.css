@@ -1,0 +1,43 @@
+#talk, #mic, #petTalk { display:inline-flex; align-items:center; justify-content:center; gap:.5em }
+#talk, #petTalk { color:#86efd1 }
+#talk svg, #petTalk svg { width:1.14em; height:1.14em; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; fill:none }
+#petBar #petTalk { padding:.45em }
+#petBar #expand { padding-inline:.4em }
+#petBar #petTalk[aria-pressed=true],#hangup { background:#632d3d; color:#ffdadb; border-radius:2em }
+#petBar #petTalk[data-listening=true] { box-shadow:inset 0 0 0 2px #62eac2 }
+body:not([data-call]) :is(#mic,#typeLive,#cutLive,#hangup),
+body[data-call] nav :is(#step,#speed,#subs,#source,#ask,#talk,.sep) { display:none }
+body[data-call] #speaker { display:block; flex:none; color:#87f0d1 }
+body[data-call] #line { min-width:0; flex:1 }
+#line[data-heard]::before { content:attr(data-heard); display:block; font-size:.82em; color:#99bbd9; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#mic { color:#cadcf2; border-radius:2em }
+#mic i { width:.58em; height:.58em; border-radius:50%; background:#8896a7 }
+#mic[aria-pressed=true] { background:#16453f; color:#adffeb }
+#mic[aria-pressed=true] i { background:#6bfac9; box-shadow:0 0 0 var(--level,0px) #5dffbe40 }
+#cutLive:disabled { opacity:.5 }
+#caption:has(#liveForm:not([hidden])) :is(#speaker,#line) { display:none }
+#liveForm { display:flex; width:100%; align-items:center; gap:.6em; margin:0 }
+#liveForm button[type=submit],#beginVoice { background:var(--ice); color:#0a2438; font-weight:650; border-radius:2em }
+#liveQuestion,#liveKey { color:inherit; background:#071427; font:inherit; border:1px solid #bedcff44; border-radius:.7em; padding:.56em .8em; min-width:0; width:100% }
+#liveQuestion:focus,#liveKey:focus { outline:2px solid #87deff }
+#callSetup { color:#eef8ff; background:linear-gradient(140deg,#172f4f,#0a192d 70%); width:min(460px,94vw); max-height:96dvh; padding:22px 24px; font-size:14px; line-height:1.55; scrollbar-width:thin }
+#callSetup .panelHead { -webkit-app-region:drag }
+#dismissCall { padding:0 .35em; font-size:1.45em }
+#callSetup h2 { font-size:20px; letter-spacing:.02em }
+.callIntro { margin:8px 0 16px; color:#d3e3f7 }
+.provider { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; padding:14px; background:#06142688; border:1px solid #b9dfff2b; border-radius:14px }
+.provider :is(small,input) { grid-column:1/-1; color:#abc3de; overflow-wrap:anywhere }
+.provider small { font-size:12px }
+#keyState { color:#f8ce83; font-size:12px }
+#keyState[data-ok] { color:#7defca }
+#liveKey { margin-top:4px; font-size:13px }
+.callNotice { color:#a8bed6; font-size:12px; margin:14px 0 }
+.connectActions { display:flex; gap:.65em; justify-content:flex-end; margin-top:16px }
+.connectActions button { padding:.68em 1.2em }
+#beginText { color:#d5e9ff; background:#ffffff0e; border-radius:2em }
+#liveError { color:#ffba99; font-size:13px; margin:8px 0 }
+@media(max-height:470px) {
+  #callSetup { padding:12px 18px; font-size:13px }
+  .callIntro,.callNotice,.connectActions { margin:6px 0 }
+  .provider { padding:9px }
+}

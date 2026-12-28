@@ -1,14 +1,25 @@
-// Optional host for one generated meeting. No web server or background daemon.
-const { app, BrowserWindow, ipcMain, screen, session } = require('electron');
+﻿// Optional host for one generated meeting. No web server or background daemon.
+const { app, BrowserWindow, ipcMain, screen, session, protocol } = require('electron');
+const { readFileSync } = require('node:fs');
+const { settings, connect } = require('./realtime.cjs');
 const { join, isAbsolute } = require('node:path');
 const file = process.argv.at(-1);
 if (!file || !isAbsolute(file) || !/\.html$/i.test(file)) app.exit(1);
 app.setName('Lalo Office Meeting');
+protocol.registerSchemesAsPrivileged([{scheme:'lalo',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(async () => {
   const isolated = session.fromPartition('lalo-meeting');
-  isolated.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
+  const { desktopMeeting } = await import('../meeting.mjs');
+  const meeting = desktopMeeting(file);
+  const home = 'lalo://meeting/';
+  isolated.protocol.handle('lalo', request => {
+    if (request.url === home) return new Response(meeting.html,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+    if (request.url === home+'capture.js') return new Response(readFileSync(join(__dirname,'../../assets/capture.js')),
+      {headers:{'Content-Type':'text/javascript'}});
+    return new Response(null,{status:404});
+  });
   isolated.webRequest.onBeforeRequest({ urls:['http://*/*','https://*/*','ws://*/*','wss://*/*'] },
     (_details, reply) => reply({cancel:true}));
   const win = new BrowserWindow({
@@ -23,6 +34,22 @@ app.whenReady().then(async () => {
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.webContents.on('will-attach-webview', event => event.preventDefault());
+  const config = settings();
+  let call, current;
+  function endCall() {
+    current = null;
+    call?.close();
+    call = null;
+  }
+  const canCapture = (contents,permission) => Boolean(call) && permission === 'media' &&
+    contents === win.webContents && contents.getURL() === home;
+  isolated.setPermissionCheckHandler((contents,permission,_origin,details) =>
+    canCapture(contents,permission) && details.mediaType === 'audio');
+  isolated.setPermissionRequestHandler((contents,permission,answer,details) =>
+    answer(canCapture(contents,permission) && details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio'));
+  win.webContents.on('did-start-navigation',endCall);
+  win.webContents.on('render-process-gone',endCall);
+  win.on('closed',endCall);
   const saved = new Map();
   let mode, scale = 1;
   function layout(next, change = 0) {
@@ -55,6 +82,29 @@ app.whenReady().then(async () => {
   const listen = (key,handler) => ipcMain.on('meeting:'+key,(event,value) => {
     if (!win.isDestroyed() && event.senderFrame === win.webContents.mainFrame) handler(value);
   });
+  ipcMain.handle('meeting:config',event => {
+    if (event.senderFrame !== win.webContents.mainFrame) return;
+    return {configured:Boolean(config.key),model:config.model,region:config.region,voice:config.voice};
+  });
+  listen('call',({id,kind,value}) => {
+    if (win.webContents.getURL() !== home || !Number.isSafeInteger(id)) return;
+    if (kind === 'start') {
+      endCall();
+      current = id;
+      const emit = (type,data) => {
+        if (current !== id || win.isDestroyed()) return;
+        win.webContents.send('meeting:live',{id,type,data});
+        if (type === 'error') endCall();
+      };
+      try {
+        const key = value.key?.trim() || config.key;
+        call = connect({...config,key},meeting.deck,value.at,emit);
+      } catch { emit('error','请检查百炼密钥、实时模型和地域配置。'); }
+    } else if (current === id) {
+      if (kind === 'stop') endCall();
+      else call?.send(kind,value);
+    }
+  });
   listen('view',next => {
     if (['board','pet','room'].includes(next)) layout(next);
     else if (mode === 'board' && ['larger','smaller'].includes(next)) layout('board',next === 'larger' ? .1 : -.1);
@@ -71,6 +121,6 @@ app.whenReady().then(async () => {
     if (process.platform === 'darwin') win.setIgnoreMouseEvents(mode !== 'room' && ignore === true, { forward:true });
   });
   win.on('closed', () => app.quit());
-  await win.loadFile(file);
+  await win.loadURL(home);
   win.showInactive();
 }).catch(error => { console.error(error.message); app.exit(1); });

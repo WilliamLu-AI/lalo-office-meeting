@@ -81,6 +81,9 @@ function loadFile(path, maxBytes) {
 }
 function unpack(path) {
   const html = loadFile(path, 150 * 1024 * 1024);
+  return extractDeck(html);
+}
+function extractDeck(html) {
   const match = html.match(/<script type="application\/json" id="deck">([^<]+)<\/script>/);
   check(match, 'Expected a Lalo Office Meeting HTML file');
   return normalize(parse(match[1]));
@@ -101,13 +104,26 @@ function narration(deck) {
   console.error('No embedded audio. The browser will try a local voice.');
   return [];
 }
-function render(deck, clips, pet) {
+// Privileged windows only run the installed player, never scripts from a saved file.
+export function desktopMeeting(path) {
+  const html = loadFile(path, 150 * 1024 * 1024);
+  const deck = extractDeck(html);
+  const match = html.match(/<script type="application\/json" id="audio">([^<]+)<\/script>/);
+  const clips = match ? parse(match[1]) : [];
+  check(Array.isArray(clips) && clips.length <= 120 &&
+    clips.every(c => typeof c === 'string' && /^UklGR[A-Za-z0-9+/=]+$/.test(c)), 'Invalid meeting audio');
+  return {deck, html:render(deck,clips,html.includes('<body data-view="pet">'),true)};
+}
+function render(deck, clips, pet, desktop = false) {
   const image = readFileSync(resource('assets/lan-meeting.png')).toString('base64');
   const parts = {
     VIEW: pet ? 'pet' : 'room',
     SNACK: readFileSync(resource('assets/lan-snack.png')).toString('base64'),
     IDLE: read(resource('assets/snack.js')),
-    STYLE: read(resource('assets/room.css')) + '\n' + read(resource('assets/floating.css')),
+    STYLE: read(resource('assets/room.css')) + '\n' + read(resource('assets/floating.css')) +
+      (desktop ? '\n' + read(resource('assets/live.css')) : ''),
+    LOCAL: desktop ? " 'self'" : '',
+    LIVE: desktop ? read(resource('assets/live.template')) + '\n<script>' + read(resource('assets/live.js')) + '</script>' : '',
     PRESENTER: readFileSync(resource('assets/lan-presenter.png')).toString('base64'),
     VIEWS: read(resource('assets/views.js')),
     IMAGE: image,
@@ -155,4 +171,6 @@ async function main() {
   }
   if (args.open || args.desktop) await reveal(path);
 }
-main().catch(e => { console.error(e.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(e => { console.error(e.message); process.exitCode = 1; });
+}

@@ -1,7 +1,16 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const send = (name,value) => ipcRenderer.send('meeting:'+name,value);
 contextBridge.exposeInMainWorld('meetingWindow',{
-  view: mode => send('view',mode)
+  view: mode => send('view',mode),
+  config: () => ipcRenderer.invoke('meeting:config'),
+  call(id,kind,value) {
+    if (kind === 'start' && !navigator.userActivation.isActive) return false;
+    send('call',{id,kind,value});
+    return true;
+  },
+  onLive(callback) {
+    ipcRenderer.on('meeting:live',(_event,packet) => callback(packet));
+  }
 });
 
 // Let the OS route clicks through the transparent space, including the area
@@ -11,13 +20,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const portrait = document.getElementById('portrait');
   const snack = document.getElementById('snack');
   const panel = document.getElementById('panel');
+  const setup = document.getElementById('callSetup');
   let regions = [], ignoring = false;
   const regionsOf = () => document.querySelectorAll('#board,#caption,#tools nav,#state,#petBar');
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d',{willReadFrequently:true});
   function measure() {
     regions = [];
-    if (document.body.dataset.view !== 'room' && !panel.open) {
+    if (document.body.dataset.view !== 'room' && !panel.open && !setup.open) {
       for (const element of regionsOf()) {
         const rect = element.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
@@ -67,6 +77,7 @@ window.addEventListener('DOMContentLoaded', () => {
   portrait.addEventListener('load',measure);
   new MutationObserver(measure).observe(actor,{attributes:true,attributeFilter:['data-pose']});
   new MutationObserver(measure).observe(panel,{attributes:true,attributeFilter:['open']});
+  new MutationObserver(measure).observe(setup,{attributes:true,attributeFilter:['open']});
   new MutationObserver(measure).observe(document.body,{attributes:true,attributeFilter:['data-view']});
   window.addEventListener('resize',measure);
   measure();

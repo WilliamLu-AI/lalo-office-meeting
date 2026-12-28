@@ -8,9 +8,15 @@ Build a UTF-8 JSON object in the user's language. Send it via stdin (literal her
 
 - **Browser** is the default. Open the generated HTML once. In a supported browser, the user clicks **悬浮讲解** to enter picture-in-picture. This needs a user gesture. Keep the original tab open. If the browser declines, the board stays inside the page.
 - **Desktop** is for a request to float directly above other apps. Use `--desktop` in place of `--open`. It opens a transparent, movable window using the optional local Electron runtime. If it is absent, the command prints a warning and opens the browser instead. Do not report desktop mode in this case. Only for explicit setup, run `node "<skill>/scripts/desktop/setup.mjs"` with Node.js 22.12+ and npm. This downloads Electron into the user's cache.
-- **Controls**. Drag the desktop presenter or board title, and use the minus and plus buttons to resize. **收起画板** keeps only the presenter and playback controls. **展开画板** restores the board. **会议室** returns to the full scene. Switching views preserves playback, current step and speed. The overlay does not inspect the underlying screen or know where IDE code is displayed.
+- **Controls**. Drag the desktop presenter or board title, and use the minus and plus buttons to resize. **收起画板** keeps the presenter and compact controls. **展开画板** restores the board. **会议室** returns to the full scene. Switching views preserves playback, current step and speed. The overlay does not inspect the underlying screen or know where IDE code is displayed.
 - **Companion**. Add `--pet` to open a briefing with its board collapsed. When narration is off, Da Fei Yu sits down and sneaks a steamed bun immediately in this view or after eight seconds beside a floating board. Reduced motion keeps a still pose. Play restores the standing presenter.
 - For a prior meeting that needs a new player, use `node "<skill>/scripts/meeting.mjs" --from "<previous.html>" --desktop` or `--open`. It reads slide data only, regenerates audio when possible and starts a new file at the beginning. Never send an arbitrary user HTML file directly to Electron.
+
+## Live conversation
+
+Use `--desktop` for spoken interruptions or live follow-up. Mention **对话 → 开始语音对话** and **结束对话**. **只用文字提问** starts without a microphone. Live answers come from Qwen Audio Realtime via Alibaba Cloud Model Studio. The optional service receives meeting titles, narration, current step, typed questions and audio while the mic is on. It may incur charges. A saved HTML opened in the browser has no live connection.
+
+Users can set `DASHSCOPE_API_KEY` in their account environment and restart the host, or enter a temporary key in the desktop dialog. `QWEN_AUDIO_REALTIME_API_KEY` takes precedence over the shared variable. No credentials are required for offline playback. Keep any required background in the notes, since live voice has no direct access to the agent or the project. Users can speak over playback, say "continue the briefing" or click **继续讲解**. The voice model cannot perform coding tasks.
 
 ## Slide contract
 
@@ -47,6 +53,6 @@ Edge endpoints are numbered from 1. Keep the actual task central. Use a chart on
 
 ## Playback and follow-up
 
-The user starts playback with **开始讲解**. Local Windows voices, when installed, are embedded by default. `--browser-only` skips this. Elsewhere the page looks for a local browser voice. When none is available, captions and manual steps still work. The file includes any prepared Q&A and the slides' evidence. The browser has no link back to the model. A custom question pauses playback and can be copied with the relevant passage back to the original harness. Answer it there. The user can then resume in the same page.
+The user starts playback with **开始讲解**. Local Windows voices, when installed, are embedded by default. `--browser-only` skips this. Elsewhere the page looks for a local browser voice. When none is available, captions and manual steps still work. **追问** in the browser or **问答** on desktop opens prepared Q&A and a manual handoff to the original harness. Answer questions requiring files, execution or new evidence in the harness.
 
 Keep generated HTML private. It contains the visible briefing and may contain audio. Default output is in a new OS temporary directory. Use `--output "<new-file.html>"` for an explicit destination. The renderer refuses to overwrite files.

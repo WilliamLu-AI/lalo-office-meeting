@@ -1,0 +1,30 @@
+﻿<template id="callTools">
+  <button id="talk" title="与大肥鱼实时对话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg>对话</button>
+  <button id="mic" aria-pressed="false"><i></i><span>开麦</span></button>
+  <button id="typeLive">打字</button>
+  <button id="cutLive">打断</button>
+  <button id="hangup">结束对话</button>
+</template>
+<form id="liveForm" hidden>
+  <input id="liveQuestion" autocomplete="off" maxlength="1200" placeholder="输入问题，按回车发送" aria-label="实时提问">
+  <button type="submit">发送</button><button type="button" id="dismissText" aria-label="收起输入框">×</button>
+</form>
+<dialog id="callSetup" aria-labelledby="callHeading">
+  <div class="panelHead">
+    <h2 id="callHeading">和大肥鱼说话</h2>
+    <button id="dismissCall" aria-label="取消连接">×</button>
+  </div>
+  <p class="callIntro">讲解时可以随时插话。说「继续讲解」，我就从刚才停下的地方接着讲。</p>
+  <div class="provider">
+    <strong>千问实时语音</strong><span id="keyState"></span>
+    <small id="modelInfo"></small>
+    <input id="liveKey" type="password" autocomplete="off" spellcheck="false" placeholder="临时输入百炼 API Key，仅本次连接使用" aria-label="百炼 API Key">
+    <small id="keyTip">也可以设置用户环境变量 <b>DASHSCOPE_API_KEY</b> 后重启编程工具。</small>
+  </div>
+  <p class="callNotice">连接后，会议标题、讲稿、输入的文字和开麦期间的声音会发送给阿里云百炼，可能产生费用。结束对话即断开。</p>
+  <p id="liveError" role="alert" hidden></p>
+  <div class="connectActions">
+    <button id="beginText">只用文字提问</button>
+    <button id="beginVoice">开始语音对话</button>
+  </div>
+</dialog>

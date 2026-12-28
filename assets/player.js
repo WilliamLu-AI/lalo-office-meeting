@@ -20,7 +20,8 @@
   const rates = [1, 1.25, 1.5, 0.8];
   let at = 0, rate = 0, ticket = 0, playing = false, phase = 'start', clip = -1;
   let currentSpeech, context, meter, frame;
-  const syncSnack = setupSnack(stage, () => playing);
+  let live, liveMeter;
+  const syncSnack = setupSnack(stage, () => playing || live?.active());
   document.title = deck.title + ' · Lalo Office';
   document.documentElement.lang = deck.lang;
   $('topic').textContent = deck.title;
@@ -86,6 +87,7 @@
     $('type').textContent = kinds[p.kind];
     $('counter').textContent = (page+1) + ' / ' + pages.length;
     $('line').textContent = note;
+    live?.update();
     $('line').scrollTop = 0;
     $('prev').disabled = page === 0;
     $('next').disabled = page === pages.length-1;
@@ -118,8 +120,9 @@
   let frameOwner = window;
   function animate() {
     pen.clearRect(0,0,160,112);
-    if (!playing || !meter) return;
-    meter.getByteTimeDomainData(samples);
+    const active = liveMeter || (playing && meter);
+    if (!active) return;
+    active.getByteTimeDomainData(samples);
     const energy = samples.reduce((sum,x) => sum + (x-128)**2, 0) / samples.length;
     const opening = Math.min(1, Math.sqrt(energy) / 15);
     if (opening > .07) {
@@ -133,7 +136,7 @@
       pen.fill();
     }
     const line = $('line');
-    if (sound.duration) line.scrollTop = (line.scrollHeight-line.clientHeight) * sound.currentTime/sound.duration;
+    if (!liveMeter && sound.duration) line.scrollTop = (line.scrollHeight-line.clientHeight) * sound.currentTime/sound.duration;
     frameOwner = stage.ownerDocument.defaultView;
     frame = frameOwner.requestAnimationFrame(animate);
   }
@@ -153,6 +156,7 @@
   }
   function go(target, read = playing) {
     if (!steps[target]) return;
+    live?.interrupt();
     stop();
     at = target;
     clip = -1;
@@ -161,6 +165,7 @@
     if (read) play();
   }
   function play() {
+    live?.interrupt();
     if (phase === 'end') go(0,false);
     const id = ++ticket;
     playing = true;
@@ -282,6 +287,7 @@
     $('subs').setAttribute('aria-pressed',!$('caption').hidden);
   };
   function keydown(e) {
+    if ($('callSetup')?.open || e.target.tagName === 'INPUT') return;
     if ($('panel').open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') $('next').click();
     else if (e.key === 'ArrowLeft') $('prev').click();
@@ -292,10 +298,22 @@
   window.addEventListener('keydown',keydown);
   window.addEventListener('pagehide',stop);
   $('petPlay').onclick = () => $('play').click();
+  if (window.meetingWindow?.onLive) {
+    live = setupLive({
+      $, position:() => at, note:() => steps[at].note, isPlaying:() => playing,
+      pause:stop, resume:play, refresh:draw,
+      mouth(analyser) {
+        if (analyser === liveMeter) return;
+        frameOwner.cancelAnimationFrame(frame);
+        liveMeter = analyser;
+        animate();
+      }
+    });
+  }
   setupViews(stage, keydown, () => {
     frameOwner.cancelAnimationFrame(frame);
     syncSnack();
-    if (playing && meter) animate();
+    if (liveMeter || (playing && meter)) animate();
   });
   synth?.getVoices();
   draw();
