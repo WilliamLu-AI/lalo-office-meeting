@@ -87,9 +87,9 @@ body[data-view=pet] #actor { inset:auto auto 16cqh 50%; translate:-50% 0; height
 body[data-view=pet][data-host=browser] #scene { max-width:360px; max-height:440px }
 #snack, #actor[data-pose] :is(#portrait,#mouth) { display:none }
 #actor[data-pose] #snack { display:block; width:100%; height:100% }
-body[data-view=pet] #actor[data-pose] { aspect-ratio:281/314; height:min(82cqh,110cqw) }
+body[data-view=pet] #actor[data-pose] { aspect-ratio:284/314; height:min(82cqh,110cqw) }
 body[data-view=board] #actor[data-pose] {
-  aspect-ratio:281/314; height:auto; width:var(--side); left:0; bottom:2cqh
+  aspect-ratio:284/314; height:auto; width:var(--side); left:0; bottom:2cqh
 }
 [data-view=pet] #petBar {
   position:absolute; bottom:2cqh; left:50%; translate:-50% 0; display:flex; align-items:center; justify-content:center;

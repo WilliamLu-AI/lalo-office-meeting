@@ -1,5 +1,5 @@
 // Each cel is registered to the same shoe baseline. Transparent gutters in
-// the source illustration are uneven, so rows have individual origins.
+// the source illustration are uneven, so each row and column has its own origin.
 function setupSnack(stage, isPlaying) {
   const sheet = document.getElementById('snackSheet');
   const actor = document.getElementById('actor');
@@ -7,7 +7,7 @@ function setupSnack(stage, isPlaying) {
   const canvas = document.getElementById('snack');
   const ctx = canvas.getContext('2d');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const rows = [3, 316, 629, 949];
+  const columns = [32, 315, 599, 881], rows = [3, 316, 629, 949];
   const {width, height} = canvas;
 
   // [cel, hold in milliseconds]. Let her sit quietly between snacks.
@@ -19,7 +19,7 @@ function setupSnack(stage, isPlaying) {
   let owner = window, timer;
 
   function pose(index) {
-    const x = 35 + index % 4 * width, y = rows[Math.floor(index / 4)];
+    const x = columns[index % columns.length], y = rows[Math.floor(index / columns.length)];
     ctx.clearRect(0,0,width,height);
     ctx.drawImage(sheet,x,y,width,height,0,0,width,height);
     actor.dataset.pose = index;

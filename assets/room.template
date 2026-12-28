@@ -15,7 +15,7 @@
     <canvas id="mouth" width="160" height="112" aria-hidden="true"></canvas>
     <div id="actor">
       <img id="portrait" draggable="false" alt="大肥鱼" src="data:image/png;base64,@@PRESENTER@@">
-      <canvas id="snack" width="281" height="314" role="img" aria-label="大肥鱼坐在地上偷吃鱼形饼干"></canvas>
+      <canvas id="snack" width="284" height="314" role="img" aria-label="大肥鱼坐在地上偷吃包子"></canvas>
     </div>
     <div id="board">
       <header>
