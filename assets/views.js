@@ -77,5 +77,6 @@ function setupViews(stage, keydown, onMove) {
   $('smaller').onclick = () => native?.view('smaller');
   $('larger').onclick = () => native?.view('larger');
   stage.querySelectorAll('.quit').forEach(button => button.onclick = () => native?.view('close'));
-  if (native) view('board');
+  if (document.body.dataset.view === 'pet') view('pet');
+  else if (native) view('board');
 }

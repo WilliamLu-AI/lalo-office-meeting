@@ -7,12 +7,16 @@
 <title>Lalo Office Meeting</title>
 <style>@@STYLE@@</style>
 </head>
-<body data-view="room">
+<body data-view="@@VIEW@@">
+<img id="snackSheet" hidden alt="" src="data:image/png;base64,@@SNACK@@">
 <main>
   <div id="scene">
     <img class="room" alt="大肥鱼在 Lalo Office 会议室讲解" src="data:image/png;base64,@@IMAGE@@">
     <canvas id="mouth" width="160" height="112" aria-hidden="true"></canvas>
-    <div id="actor"><img id="portrait" draggable="false" alt="大肥鱼" src="data:image/png;base64,@@PRESENTER@@"></div>
+    <div id="actor">
+      <img id="portrait" draggable="false" alt="大肥鱼" src="data:image/png;base64,@@PRESENTER@@">
+      <canvas id="snack" width="281" height="314" role="img" aria-label="大肥鱼坐在地上偷吃鱼形饼干"></canvas>
+    </div>
     <div id="board">
       <header>
         <span class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path fill="currentColor" d="M33 12Q37 11 39 6Q34 5 31 8Q30 4 25 3Q24 8 28 12Q24 13 21 10Q15 5 8 8Q1 11 1 17Q2 24 14 25Q27 26 33 12Z"/><circle cx="9" cy="15" r="1.65" fill="#18335c"/><path d="M11 5Q8 1 5 2M13 5Q13 1 16 1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>大肥鱼</span>
@@ -62,6 +66,7 @@
 <script type="application/json" id="deck">@@DECK@@</script>
 <script type="application/json" id="audio">@@AUDIO@@</script>
 <script>@@VIEWS@@</script>
+<script>@@IDLE@@</script>
 <script>@@PLAYER@@</script>
 </body>
 </html>

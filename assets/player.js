@@ -20,6 +20,7 @@
   const rates = [1, 1.25, 1.5, 0.8];
   let at = 0, rate = 0, ticket = 0, playing = false, phase = 'start', clip = -1;
   let currentSpeech, context, meter, frame;
+  const syncSnack = setupSnack(stage, () => playing);
   document.title = deck.title + ' · Lalo Office';
   document.documentElement.lang = deck.lang;
   $('topic').textContent = deck.title;
@@ -101,6 +102,7 @@
     controls();
   }
   function controls(message = '') {
+    syncSnack();
     $('petPlay').textContent = playing ? 'Ⅱ' : '▶';
     $('petPlay').title = playing ? '暂停' : '播放';
     $('play').textContent = playing ? '暂停' : phase === 'end' ? '再听一遍' : phase === 'start' ? '开始讲解' : '继续讲解';
@@ -256,6 +258,7 @@
       body.append(el('h3','本页依据'),el('p',p.basis));
     }
     $('panel').showModal();
+    syncSnack();
   }
   $('play').onclick = () => playing ? stop() : play();
   $('next').onclick = () => go(first[steps[at].page+1]);
@@ -291,6 +294,7 @@
   $('petPlay').onclick = () => $('play').click();
   setupViews(stage, keydown, () => {
     frameOwner.cancelAnimationFrame(frame);
+    syncSnack();
     if (playing && meter) animate();
   });
   synth?.getVoices();

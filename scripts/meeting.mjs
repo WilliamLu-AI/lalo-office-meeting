@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 const resource = path => new URL('../' + path, import.meta.url);
 const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
 const flag = { type: 'boolean' }, filename = { type: 'string' };
-const options = { demo: flag, open: flag, desktop: flag, from: filename, 'browser-only': flag, help: flag,
+const options = { demo: flag, open: flag, desktop: flag, pet: flag, from: filename, 'browser-only': flag, help: flag,
   input: filename, output: filename, read: filename };
 
 function check(condition, message) {
@@ -101,9 +101,12 @@ function narration(deck) {
   console.error('No embedded audio. The browser will try a local voice.');
   return [];
 }
-function render(deck, clips) {
+function render(deck, clips, pet) {
   const image = readFileSync(resource('assets/lan-meeting.png')).toString('base64');
   const parts = {
+    VIEW: pet ? 'pet' : 'room',
+    SNACK: readFileSync(resource('assets/lan-snack.png')).toString('base64'),
+    IDLE: read(resource('assets/snack.js')),
     STYLE: read(resource('assets/room.css')) + '\n' + read(resource('assets/floating.css')),
     PRESENTER: readFileSync(resource('assets/lan-presenter.png')).toString('base64'),
     VIEWS: read(resource('assets/views.js')),
@@ -128,7 +131,7 @@ async function reveal(path) {
 async function main() {
   const { values: args } = parseArgs({ options });
   if (args.help) {
-    console.log('node meeting.mjs [--input file.json | --demo | --from previous.html] [--output new.html] [--open | --desktop] [--browser-only]\nWithout --input or --demo, reads JSON from stdin.\nnode meeting.mjs --read meeting.html');
+    console.log('node meeting.mjs [--input file.json | --demo | --from previous.html] [--output new.html] [--open | --desktop] [--pet] [--browser-only]\n--pet starts with the board collapsed.\nWithout --input or --demo, reads JSON from stdin.\nnode meeting.mjs --read meeting.html');
     return;
   }
   check([args.demo, args.input, args.read, args.from].filter(Boolean).length <= 1, 'Choose one input');
@@ -143,7 +146,7 @@ async function main() {
   const path = args.output ? resolve(args.output) : join(mkdtempSync(join(tmpdir(), 'lalo-meeting-')), 'meeting.html');
   check(/\.html$/i.test(path), 'Output must end with .html');
   const clips = args['browser-only'] ? [] : narration(deck);
-  writeFileSync(path, render(deck, clips), { mode: 0o600, flag: 'wx' });
+  writeFileSync(path, render(deck, clips, args.pet), { mode: 0o600, flag: 'wx' });
   console.log(JSON.stringify({ path, pages: deck.slides.length, embeddedClips: clips.length }));
   if (args.desktop) {
     const { launchDesktop } = await import('./desktop/runtime.mjs');

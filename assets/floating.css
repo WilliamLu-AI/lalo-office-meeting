@@ -12,7 +12,7 @@
 #bringBack { color:#13263d; background:var(--ice); font-weight:600 }
 [data-host=desktop] .quit { display:block; padding:.22em .55em; font-size:1.2em }
 [data-host=desktop] .quit:hover { background:#a34546 }
-[data-host=desktop] :is(.brand,#topic,#portrait,#meta,#heading) { -webkit-app-region:drag; user-select:none; cursor:move }
+[data-host=desktop] :is(.brand,#topic,#portrait,#snack,#meta,#heading) { -webkit-app-region:drag; user-select:none; cursor:move }
 [data-host=desktop] :is(button,#tabs,textarea,dialog) { -webkit-app-region:no-drag }
 :is([data-host=desktop],[data-host=pip]) { overflow:hidden }
 body[data-host=desktop]:not([data-view=room]) { background:transparent }
@@ -84,6 +84,13 @@ body[data-view=board] #scene #screen {
 [data-view=board] #tools:has(#state[data-alert]) #state { display:block; position:absolute; bottom:110%; background:#241c12; color:#ffe1aa; padding:.55em .95em; border-radius:1em }
 body[data-view=pet] #scene :is(#board,#caption,#tools) { display:none }
 body[data-view=pet] #actor { inset:auto auto 16cqh 50%; translate:-50% 0; height:min(82cqh,142cqw) }
+body[data-view=pet][data-host=browser] #scene { max-width:360px; max-height:440px }
+#snack, #actor[data-pose] :is(#portrait,#mouth) { display:none }
+#actor[data-pose] #snack { display:block; width:100%; height:100% }
+body[data-view=pet] #actor[data-pose] { aspect-ratio:281/314; height:min(82cqh,110cqw) }
+body[data-view=board] #actor[data-pose] {
+  aspect-ratio:281/314; height:auto; width:var(--side); left:0; bottom:2cqh
+}
 [data-view=pet] #petBar {
   position:absolute; bottom:2cqh; left:50%; translate:-50% 0; display:flex; align-items:center; justify-content:center;
   padding:4px 6px; border-radius:30px; border:1px solid #aad8ff55; background:#0c1e34f5; font-size:clamp(11px,6.4cqw,15px)
@@ -108,6 +115,8 @@ body[data-view=pet] #actor { inset:auto auto 16cqh 50%; translate:-50% 0; height
   [data-view=board] #visual .flow { display:grid; grid-template-columns:repeat(2,1fr) }
   [data-view=board] .flow button:not(:last-child):after { display:none }
   [data-view=board] #scene:has(#caption[hidden]) #actor { height:11cqh }
+  body[data-view=board] #scene #actor[data-pose] { height:13cqh; width:auto; left:.3cqh; bottom:.5cqh }
+  body[data-view=board] #scene:has(#caption[hidden]) #actor[data-pose] { height:11cqh }
   [data-view=board] #state { max-width:100% }
 }
 @media(max-height:355px) {

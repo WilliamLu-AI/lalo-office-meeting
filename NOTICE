@@ -6,8 +6,9 @@ Lalo Office copyright 2026 WilliamLu-AI. Source code under Apache-2.0.
 This distribution adapts the presentation and narration workflow for
 standalone use. The original Lalo Office meeting illustration in
 assets/lan-meeting.png is included as the DeepSeek character "Da Fei Yu".
-assets/lan-presenter.png is a transparent, AI-assisted adaptation of that
-illustration for the floating presenter. The optional desktop host uses
+assets/lan-presenter.png and assets/lan-snack.png are AI-assisted adaptations
+of that illustration for the floating presenter and her idle animation.
+The optional desktop host uses
 Electron (https://github.com/electron/electron, MIT). Electron and its
 third-party components are installed separately with their own notices.
 Third-party rights and trademarks remain with their respective owners.

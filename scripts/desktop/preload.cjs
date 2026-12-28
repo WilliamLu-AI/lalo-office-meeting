@@ -7,7 +7,9 @@ contextBridge.exposeInMainWorld('meetingWindow',{
 // Let the OS route clicks through the transparent space, including the area
 // between the presenter's hand and skirt. Work in device-independent pixels.
 window.addEventListener('DOMContentLoaded', () => {
-  const actor = document.getElementById('portrait');
+  const actor = document.getElementById('actor');
+  const portrait = document.getElementById('portrait');
+  const snack = document.getElementById('snack');
   const panel = document.getElementById('panel');
   let regions = [], ignoring = false;
   const regionsOf = () => document.querySelectorAll('#board,#caption,#tools nav,#state,#petBar');
@@ -22,11 +24,12 @@ window.addEventListener('DOMContentLoaded', () => {
         const x = Math.floor(rect.left), y = Math.floor(rect.top);
         regions.push({x,y,width:Math.ceil(rect.right)-x,height:Math.ceil(rect.bottom)-y});
       }
-      if (actor.naturalWidth) {
-        const {left,top,width,height} = actor.getBoundingClientRect();
+      const pose = actor.hasAttribute('data-pose') ? snack : portrait;
+      if (pose === snack || portrait.naturalWidth) {
+        const {left,top,width,height} = pose.getBoundingClientRect();
         const w = canvas.width = Math.round(width), h = canvas.height = Math.round(height);
         if (w && h) {
-          ctx.drawImage(actor,0,0,w,h);
+          ctx.drawImage(pose,0,0,w,h);
           const rgba = ctx.getImageData(0,0,w,h).data;
           for (let y=0; y<h; y+=2) {
             let start = -1;
@@ -61,7 +64,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const observer = new ResizeObserver(measure);
   observer.observe(actor);
   for (const element of regionsOf()) observer.observe(element);
-  actor.addEventListener('load',measure);
+  portrait.addEventListener('load',measure);
+  new MutationObserver(measure).observe(actor,{attributes:true,attributeFilter:['data-pose']});
   new MutationObserver(measure).observe(panel,{attributes:true,attributeFilter:['open']});
   new MutationObserver(measure).observe(document.body,{attributes:true,attributeFilter:['data-view']});
   window.addEventListener('resize',measure);
